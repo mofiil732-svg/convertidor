@@ -127,7 +127,8 @@
   </main>
 
   <script>
-    const $ = (id) => document.getElementById(id);
+    // Helper de selección: acepta el id con o sin "#" (ej: "valor" o "#valor")
+    const $ = (id) => document.getElementById(String(id).replace(/^#/, ''));
     let menu = [];
 
     // Carga el menú desde la API (etapa 3 del algoritmo)
