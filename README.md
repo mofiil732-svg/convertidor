@@ -1,113 +1,144 @@
 # Convertidor de Magnitudes Físicas
 
-Aplicación web construida con **React + Vite + Tailwind CSS** para el
-**Taller 3.3.1 · Física aplicada al Análisis y Desarrollo de Software (ADSO)**.
+Aplicación del **Taller 3.3.1 · Física aplicada al Análisis y Desarrollo de Software (ADSO)**.
+Convierte las seis magnitudes físicas entre unidades del Sistema Internacional (SI) e
+imperiales, con validación de datos y fórmulas específicas para temperatura.
 
-Convierte las seis magnitudes físicas del taller entre unidades del Sistema
-Internacional (SI) e imperiales, con validación de datos en vivo, fórmulas
-específicas para temperatura e historial persistente.
+Es un **monorepo con npm workspaces** que separa la interfaz del backend:
 
-![Estado](https://img.shields.io/badge/React-19-61dafb) ![Vite](https://img.shields.io/badge/Vite-8-646cff) ![Tailwind](https://img.shields.io/badge/Tailwind-4-38bdf8)
+```
+convertidor/
+├── frontend/          🎨 Interfaz React (Vite + Tailwind CSS 4)
+├── backend/           ⚙️ API Express + página HTML de prueba
+├── docs/              📄 Diseño del algoritmo + PDF del taller
+└── package.json       Orquesta ambos workspaces
+```
+
+| Workspace | Stack | Comando (desde la raíz) | Puerto |
+|---|---|---|---|
+| 🎨 `frontend/` | React 19 + Vite + Tailwind 4 | `npm run dev` | 5173 |
+| ⚙️ `backend/` | Express 4 + HTML de prueba | `npm start` | 3000 |
+
+Ambos comparten el mismo dominio (6 magnitudes, unidades SI/imperiales, validación y
+cero absoluto) y cada uno tiene su propia suite de pruebas.
 
 ---
 
 ## ✨ Características
 
 - **6 magnitudes**: longitud, área, volumen, masa, tiempo y temperatura.
-- **Unidades SI e imperiales** con símbolos y factores de conversión exactos.
-- **Conversión en vivo**: el resultado se actualiza mientras escribes, con
-  animación de conteo (count-up).
-- **Validación de datos**: rechaza valores no numéricos, unidades incompatibles,
-  opciones inválidas y temperaturas bajo el cero absoluto.
+- **Unidades SI e imperiales** con símbolos y factores exactos.
+- **Conversión en vivo** (React) con animación de conteo; **API REST** (Express).
+- **Validación**: no numéricos, unidades incompatibles, opciones inválidas y
+  temperaturas bajo el cero absoluto (−273,15 °C / 0 K).
 - **Temperatura con fórmulas específicas** (no factores multiplicativos):
   `°F = (°C × 9/5) + 32`, `K = °C + 273,15`.
-- **Intercambio de unidades** con un clic (botón ⇄ animado).
-- **Historial persistente** en `localStorage`: restaurar, eliminar y vaciar.
-- **Precisión configurable** (0, 2, 4 o 6 decimales) y localización `es-CO`
-  (acepta coma o punto decimal).
-- **Tabla de unidades y factores** integrada (producto entregable del taller).
-- **Algoritmo en vivo**: franja visual Entrada → Validación → Proceso → Salida.
-- **Tema claro/oscuro** con persistencia.
-- **Diseño responsive** y accesible (navegación por teclado, `aria-live`,
-  respeto a `prefers-reduced-motion`).
+- **Historial persistente** (React, `localStorage`) y **repeticiones sin reiniciar** (API stateless).
+- **Tabla de unidades y factores** integrada en la UI.
+- **Tema claro/oscuro**, diseño responsive y accesible.
+- Acepta **coma o punto decimal** (formato `es-CO`).
 
 ## 🚀 Puesta en marcha
 
-Requisitos: **Node.js 20+**.
+Requisitos: **Node.js 20+**. Un solo `npm install` instala ambos workspaces.
 
 ```bash
-npm install      # instalar dependencias
-npm run dev      # servidor de desarrollo (http://localhost:5173)
-npm run build    # compilación de producción (carpeta dist/)
-npm run preview  # previsualizar la compilación
-npm test         # pruebas del motor de conversión (10 casos)
+npm install        # instala frontend + backend (workspaces)
+
+npm run dev        # 🎨 Interfaz React  → http://localhost:5173
+npm start          # ⚙️  API Express    → http://localhost:3000
+npm run dev:api    # ⚙️  API con recarga automática (node --watch)
+
+npm test           # ✅ ambas suites (10 React + 20 Express)
+npm run build      # compilación de producción de la UI (frontend/dist/)
 ```
 
 ## 🗂️ Estructura
 
 ```
-src/
-├── App.jsx                    # Composición principal y estado global
-├── main.jsx                   # Punto de entrada
-├── index.css                  # Sistema de diseño (temas, utilidades, animaciones)
-├── data/
-│   └── units.js               # Catálogo de magnitudes, unidades y factores
-├── lib/
-│   └── convert.js             # Motor de conversión + validación + formato
-├── hooks/
-│   ├── useAnimatedNumber.js   # Animación count-up del resultado
-│   └── useLocalStorage.js     # Persistencia en el navegador
-└── components/
-    ├── Header.jsx             # Barra superior (tema, tabla)
-    ├── MagnitudeSelector.jsx  # Menú de las 6 magnitudes
-    ├── ConverterPanel.jsx     # Valor, unidades, precisión
-    ├── UnitSelect.jsx         # Selector de unidad con búsqueda
-    ├── ResultCard.jsx         # Resultado animado + acciones
-    ├── AlgorithmStrip.jsx     # Algoritmo paso a paso en vivo
-    ├── HistoryPanel.jsx       # Historial persistente
-    ├── EquivalenceModal.jsx   # Tabla de unidades y factores
-    ├── Toast.jsx              # Notificaciones
-    └── Icons.jsx              # Iconos por magnitud
-test/
-└── convert.test.js            # Pruebas del motor (node:test)
-docs/
-└── taller-3.3.1-magnitudes-y-unidades.pdf
+├── frontend/
+│   ├── index.html, vite.config.js
+│   ├── src/
+│   │   ├── App.jsx, main.jsx, index.css   # Interfaz React
+│   │   ├── components/                    # Componentes de UI
+│   │   ├── data/units.js                  # Catálogo de unidades (UI)
+│   │   ├── lib/convert.js                 # Motor de conversión (UI)
+│   │   └── hooks/                         # Animación y persistencia
+│   └── test/convert.test.js               # Pruebas del motor React
+├── backend/
+│   ├── src/
+│   │   ├── units.js                       # Catálogo de unidades (API)
+│   │   ├── converter.js                   # Lógica pura: conversión + validación
+│   │   └── app.js                         # Servidor Express (API + estáticos)
+│   ├── public/index.html                  # Página de prueba de la API
+│   └── test/converter.test.js             # Pruebas del motor Express
+└── docs/
+    ├── algoritmo.md                       # Diseño del algoritmo (etapas 1–7)
+    └── taller-3.3.1-magnitudes-y-unidades.pdf
 ```
 
-##  Relación con los entregables del taller
+## ⚙️ API Express
 
-| Producto del taller | Dónde se cumple |
+### `GET /api/magnitudes`
+Devuelve el menú completo (las 6 magnitudes y sus unidades).
+
+### `POST /api/convert`
+
+```json
+{ "magnitud": "longitud", "valor": 12.5, "origen": "km", "destino": "mi" }
+```
+
+Respuesta:
+
+```json
+{
+  "ok": true,
+  "resultado": 7.767139905,
+  "simbolo": "mi",
+  "texto": "7.767139905 mi",
+  "formula": "12.5 × 1000 ÷ 1609.344"
+}
+```
+
+También vía query string (para probar en el navegador):
+
+```
+GET /api/convert?magnitud=temperatura&valor=100&origen=C&destino=F
+```
+
+### Errores (HTTP 400)
+
+| Código | Causa |
 |---|---|
-| 2. Tabla de magnitudes, unidades y factores | Botón **«Tabla de unidades»** (modal) y `src/data/units.js` |
-| 3. Análisis del problema y solución | Sección de presentación + `src/lib/convert.js` |
-| 4. Diseño del menú, variables, entradas, proceso y salida | `MagnitudeSelector` (menú), `ConverterPanel` (entradas), franja **«El algoritmo, paso a paso»** |
-| 5. Diagrama de flujo / representación equivalente | `AlgorithmStrip.jsx` (Entrada → Validación → Proceso → Salida, en vivo) |
-| 6. Prototipo funcional | Esta aplicación |
+| `INVALID_MAGNITUDE` | Magnitud fuera de las seis opciones |
+| `INVALID_VALUE` | Dato no numérico / vacío |
+| `INVALID_UNIT` | Unidad desconocida o incompatible |
+| `BELOW_ABSOLUTE_ZERO` | Temperatura por debajo de 0 K |
+| `INVALID_JSON` | Cuerpo de la petición con JSON mal formado |
 
-### Consideración especial: temperatura
+## 🧮 Lógica de conversión
 
-Las conversiones de temperatura **no** usan un factor multiplicativo. El motor
-convierte primero a Celsius (unidad base) y luego aplica la fórmula de destino:
+- **Longitud, área, volumen, masa, tiempo:**
+  `resultado = valor × factor_origen ÷ factor_destino`
+- **Temperatura** (fórmulas específicas, no un factor simple):
+  - `°F = (°C × 9/5) + 32`
+  - `K = °C + 273,15`
+  - Se valida que ninguna temperatura esté bajo el **cero absoluto**.
 
-- `°F = (°C × 9/5) + 32`
-- `K = °C + 273,15`
+## Relación con los entregables del taller
 
-Además, valida que ninguna temperatura esté bajo el **cero absoluto** (−273,15 °C).
-
-## 🧪 Pruebas
-
-El motor de conversión incluye 10 pruebas con `node:test` que cubren parseo,
-conversiones lineales, fórmulas de temperatura, cero absoluto, unidades
-incompatibles y formato `es-CO`.
-
-```bash
-npm test
-```
+| Producto | Dónde se cumple |
+|---|---|
+| Tabla de magnitudes/unidades/factores | Modal «Tabla de unidades» (React) + `backend/src/units.js` |
+| Análisis y solución | `docs/algoritmo.md` + `backend/src/converter.js` |
+| Menú, entradas, proceso, salida | `MagnitudeSelector`, `ConverterPanel`, `AlgorithmStrip` |
+| Diagrama de flujo equivalente | `AlgorithmStrip.jsx` (en vivo) + `docs/algoritmo.md` |
+| Prototipo funcional | Interfaz React **y** API Express |
 
 ## 🛠️ Stack
 
-- **React 19** — interfaz declarativa por componentes
-- **Vite 8** — desarrollo y compilación ultrarrápidos
-- **Tailwind CSS 4** — sistema de diseño con temas claro/oscuro
-- **lucide-react** — iconografía
-- **@fontsource** — tipografías Space Grotesk e Inter (locales, sin CDN)
+- **React 19 + Vite + Tailwind CSS 4** — interfaz declarativa, temas y animaciones
+- **Express 4** — API REST stateless
+- **npm workspaces** — monorepo frontend + backend
+- **lucide-react** — iconografía · **@fontsource** — tipografías locales
+- **node:test** — pruebas sin dependencias extra (30 casos en total)
