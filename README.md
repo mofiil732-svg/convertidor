@@ -79,6 +79,9 @@ npm run build      # compilación de producción de la UI (frontend/dist/)
 
 ## ⚙️ API Express
 
+### `GET /api/health`
+Estado del servicio (monitoreo): `{ ok, status, uptimeSeconds, timestamp }`.
+
 ### `GET /api/magnitudes`
 Devuelve el menú completo (las 6 magnitudes y sus unidades).
 
@@ -115,6 +118,13 @@ GET /api/convert?magnitud=temperatura&valor=100&origen=C&destino=F
 | `INVALID_UNIT` | Unidad desconocida o incompatible |
 | `BELOW_ABSOLUTE_ZERO` | Temperatura por debajo de 0 K |
 | `INVALID_JSON` | Cuerpo de la petición con JSON mal formado |
+| `NOT_FOUND` | Endpoint `/api/*` inexistente (404 en JSON) |
+| `PAYLOAD_TOO_LARGE` | Cuerpo de la petición demasiado grande (413) |
+
+> **Validación estricta del valor:** acepta coma o punto decimal y separadores de
+> miles en formato es-CO (`1.234,56`) y en-US (`1,234.56`), pero **rechaza**
+> hexadecimal (`0x10`), binario (`0b101`), octal (`0o17`) y cualquier texto.
+> La API envía cabeceras **CORS**, por lo que el frontend puede consumirla desde otro puerto.
 
 ## 🧮 Lógica de conversión
 

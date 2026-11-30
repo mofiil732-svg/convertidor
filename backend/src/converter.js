@@ -45,31 +45,60 @@ function parseValue(input) {
     return input;
   }
 
-  if (typeof input === 'string') {
-    const trimmed = input.trim().replace(/\s/g, '');
-    if (trimmed === '') {
-      throw new ConverterError('El valor no puede estar vacío.', ERROR_CODES.INVALID_VALUE);
-    }
-    // Normaliza formato local → número:
-    //   "273,15"  → 273.15  (una coma = decimal)
-    //   "1,234,567" → 1234567 (varias comas = separadores de miles)
-    const parts = trimmed.split(',');
-    const normalized =
-      parts.length === 2 ? parts.join('.') : parts.length > 2 ? parts.join('') : trimmed;
-    const n = Number(normalized);
-    if (!Number.isFinite(n)) {
-      throw new ConverterError(
-        `"${input}" no es un dato numérico válido. Ingrese solo números.`,
-        ERROR_CODES.INVALID_VALUE
-      );
-    }
-    return n;
+  if (typeof input !== 'string') {
+    throw new ConverterError(
+      `El valor debe ser numérico, se recibió ${typeof input}.`,
+      ERROR_CODES.INVALID_VALUE
+    );
   }
 
-  throw new ConverterError(
-    `El valor debe ser numérico, se recibió ${typeof input}.`,
-    ERROR_CODES.INVALID_VALUE
-  );
+  const trimmed = input.trim().replace(/\s/g, '');
+  if (trimmed === '') {
+    throw new ConverterError('El valor no puede estar vacío.', ERROR_CODES.INVALID_VALUE);
+  }
+
+  // Normaliza separadores de miles y decimal (formato es-CO y en-US):
+  //   "273,15"    → 273.15   (una coma = decimal)
+  //   "12.5"      → 12.5     (un punto = decimal)
+  //   "1.234,56"  → 1234.56  (punto de miles + coma decimal, es-CO)
+  //   "1,234.56"  → 1234.56  (coma de miles + punto decimal, en-US)
+  //   "1,234,567" → 1234567  (varias comas = miles)
+  //   "1.234.567" → 1234567  (varios puntos = miles)
+  const lastComma = trimmed.lastIndexOf(',');
+  const lastDot = trimmed.lastIndexOf('.');
+  let normalized;
+  if (lastComma !== -1 && lastDot !== -1) {
+    // El último separador que aparece es el decimal; el otro es de miles.
+    normalized =
+      lastComma > lastDot
+        ? trimmed.replace(/\./g, '').replace(',', '.')
+        : trimmed.replace(/,/g, '');
+  } else if (lastComma !== -1) {
+    const commas = (trimmed.match(/,/g) || []).length;
+    normalized = commas > 1 ? trimmed.replace(/,/g, '') : trimmed.replace(',', '.');
+  } else if (lastDot !== -1) {
+    const dots = (trimmed.match(/\./g) || []).length;
+    normalized = dots > 1 ? trimmed.replace(/\./g, '') : trimmed;
+  } else {
+    normalized = trimmed;
+  }
+
+  // Validación estricta: solo números decimales (con notación científica opcional).
+  // Rechaza hexadecimal (0x), binario (0b), octal (0o) y cualquier texto.
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(normalized)) {
+    throw new ConverterError(
+      `"${input}" no es un dato numérico válido. Ingrese solo números.`,
+      ERROR_CODES.INVALID_VALUE
+    );
+  }
+  const n = Number(normalized);
+  if (!Number.isFinite(n)) {
+    throw new ConverterError(
+      `"${input}" no es un dato numérico válido. Ingrese solo números.`,
+      ERROR_CODES.INVALID_VALUE
+    );
+  }
+  return n;
 }
 
 /**
