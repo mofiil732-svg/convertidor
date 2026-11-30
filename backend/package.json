@@ -1,0 +1,16 @@
+{
+  "name": "@convertidor/backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "API Express del convertidor de unidades físicas — Taller 3.3.1 · ADSO",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

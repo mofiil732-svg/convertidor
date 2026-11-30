@@ -4,15 +4,23 @@ Aplicación del **Taller 3.3.1 · Física aplicada al Análisis y Desarrollo de 
 Convierte las seis magnitudes físicas entre unidades del Sistema Internacional (SI) e
 imperiales, con validación de datos y fórmulas específicas para temperatura.
 
-El proyecto combina **dos implementaciones que conviven**:
+Es un **monorepo con npm workspaces** que separa la interfaz del backend:
 
-| Capa | Stack | Comando | Puerto |
+```
+convertidor/
+├── frontend/          🎨 Interfaz React (Vite + Tailwind CSS 4)
+├── backend/           ⚙️ API Express + página HTML de prueba
+├── docs/              📄 Diseño del algoritmo + PDF del taller
+└── package.json       Orquesta ambos workspaces
+```
+
+| Workspace | Stack | Comando (desde la raíz) | Puerto |
 |---|---|---|---|
-| 🎨 **Interfaz React** (principal) | React 19 + Vite + Tailwind CSS 4 | `npm run dev` | 5173 |
-| ⚙️ **API Express** (backend) | Express 4 + página HTML de prueba | `npm start` | 3000 |
+| 🎨 `frontend/` | React 19 + Vite + Tailwind 4 | `npm run dev` | 5173 |
+| ⚙️ `backend/` | Express 4 + HTML de prueba | `npm start` | 3000 |
 
-Ambas comparten el mismo dominio (6 magnitudes, unidades SI/imperiales, validación y
-cero absoluto) y cada una tiene su propia suite de pruebas.
+Ambos comparten el mismo dominio (6 magnitudes, unidades SI/imperiales, validación y
+cero absoluto) y cada uno tiene su propia suite de pruebas.
 
 ---
 
@@ -32,37 +40,40 @@ cero absoluto) y cada una tiene su propia suite de pruebas.
 
 ## 🚀 Puesta en marcha
 
-Requisitos: **Node.js 20+**.
+Requisitos: **Node.js 20+**. Un solo `npm install` instala ambos workspaces.
 
 ```bash
-npm install        # instalar dependencias (frontend + backend)
+npm install        # instala frontend + backend (workspaces)
 
 npm run dev        # 🎨 Interfaz React  → http://localhost:5173
 npm start          # ⚙️  API Express    → http://localhost:3000
 npm run dev:api    # ⚙️  API con recarga automática (node --watch)
 
-npm test           # ✅ ambas suites (React + Express)
-npm run build      # compilación de producción de la UI (dist/)
+npm test           # ✅ ambas suites (10 React + 20 Express)
+npm run build      # compilación de producción de la UI (frontend/dist/)
 ```
 
 ## 🗂️ Estructura
 
 ```
-├── src/
-│   ├── App.jsx, main.jsx, index.css   # 🎨 Interfaz React
-│   ├── components/                    # 🎨 Componentes de UI
-│   ├── data/units.js                  # 🎨 Catálogo de unidades (UI)
-│   ├── lib/convert.js                 # 🎨 Motor de conversión (UI)
-│   ├── hooks/                         # 🎨 Animación y persistencia
-│   ├── units.js                       # ⚙️ Catálogo de unidades (API)
-│   ├── converter.js                   # ⚙️ Lógica pura: conversión + validación
-│   └── app.js                         # ⚙️ Servidor Express (API + estáticos)
-├── public/index.html                  # ⚙️ Página de prueba de la API
-├── test/
-│   ├── convert.test.js                # 🎨 Pruebas del motor React
-│   └── converter.test.js              # ⚙️ Pruebas del motor Express
+├── frontend/
+│   ├── index.html, vite.config.js
+│   ├── src/
+│   │   ├── App.jsx, main.jsx, index.css   # Interfaz React
+│   │   ├── components/                    # Componentes de UI
+│   │   ├── data/units.js                  # Catálogo de unidades (UI)
+│   │   ├── lib/convert.js                 # Motor de conversión (UI)
+│   │   └── hooks/                         # Animación y persistencia
+│   └── test/convert.test.js               # Pruebas del motor React
+├── backend/
+│   ├── src/
+│   │   ├── units.js                       # Catálogo de unidades (API)
+│   │   ├── converter.js                   # Lógica pura: conversión + validación
+│   │   └── app.js                         # Servidor Express (API + estáticos)
+│   ├── public/index.html                  # Página de prueba de la API
+│   └── test/converter.test.js             # Pruebas del motor Express
 └── docs/
-    ├── algoritmo.md                   # Diseño del algoritmo (etapas 1–7)
+    ├── algoritmo.md                       # Diseño del algoritmo (etapas 1–7)
     └── taller-3.3.1-magnitudes-y-unidades.pdf
 ```
 
@@ -118,15 +129,16 @@ GET /api/convert?magnitud=temperatura&valor=100&origen=C&destino=F
 
 | Producto | Dónde se cumple |
 |---|---|
-| Tabla de magnitudes/unidades/factores | Modal «Tabla de unidades» (React) + `src/units.js` |
-| Análisis y solución | `docs/algoritmo.md` + `src/converter.js` |
+| Tabla de magnitudes/unidades/factores | Modal «Tabla de unidades» (React) + `backend/src/units.js` |
+| Análisis y solución | `docs/algoritmo.md` + `backend/src/converter.js` |
 | Menú, entradas, proceso, salida | `MagnitudeSelector`, `ConverterPanel`, `AlgorithmStrip` |
 | Diagrama de flujo equivalente | `AlgorithmStrip.jsx` (en vivo) + `docs/algoritmo.md` |
 | Prototipo funcional | Interfaz React **y** API Express |
 
-## ️ Stack
+## 🛠️ Stack
 
 - **React 19 + Vite + Tailwind CSS 4** — interfaz declarativa, temas y animaciones
 - **Express 4** — API REST stateless
+- **npm workspaces** — monorepo frontend + backend
 - **lucide-react** — iconografía · **@fontsource** — tipografías locales
 - **node:test** — pruebas sin dependencias extra (30 casos en total)
