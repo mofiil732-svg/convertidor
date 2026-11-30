@@ -1,0 +1,21 @@
+{
+  "name": "convertidor-unidades",
+  "version": "1.0.0",
+  "description": "Convertidor de unidades físicas (longitud, área, volumen, masa, tiempo, temperatura) - Física aplicada al ADSO",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "keywords": [
+    "convertidor",
+    "unidades",
+    "fisica",
+    "express"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

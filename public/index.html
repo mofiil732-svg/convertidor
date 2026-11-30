@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convertidor de Unidades — Física aplicada al ADSO</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --error: #f87171;
+      --ok: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 20% 20%, #1e3a5f 0%, var(--bg) 60%);
+      color: var(--text);
+      padding: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .4);
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+    p.sub { color: var(--muted); font-size: .85rem; margin: 0 0 1.5rem; }
+    label {
+      display: block;
+      font-size: .8rem;
+      color: var(--muted);
+      margin: 1rem 0 .3rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    select, input {
+      width: 100%;
+      padding: .7rem .8rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    select:focus, input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    button {
+      width: 100%;
+      margin-top: 1.4rem;
+      padding: .85rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #082f49;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.1); }
+    button.secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #475569;
+      font-weight: 500;
+      margin-top: .6rem;
+    }
+    #resultado {
+      margin-top: 1.4rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px dashed #475569;
+      text-align: center;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: .3rem;
+    }
+    #resultado .valor { font-size: 1.6rem; font-weight: 700; color: var(--ok); }
+    #resultado .formula { font-size: .78rem; color: var(--muted); }
+    #resultado.error { border-color: var(--error); }
+    #resultado.error .valor { color: var(--error); font-size: .95rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>📐 Convertidor de Unidades</h1>
+    <p class="sub">Física aplicada al ADSO · longitud, área, volumen, masa, tiempo y temperatura</p>
+
+    <label for="magnitud">1. Magnitud física</label>
+    <select id="magnitud"></select>
+
+    <label for="valor">2. Valor a convertir</label>
+    <input id="valor" type="text" inputmode="decimal" placeholder="Ej: 12,5" />
+
+    <div class="row">
+      <div>
+        <label for="origen">3. Unidad de origen</label>
+        <select id="origen"></select>
+      </div>
+      <div>
+        <label for="destino">4. Unidad de destino</label>
+        <select id="destino"></select>
+      </div>
+    </div>
+
+    <button id="btnConvertir">Convertir</button>
+    <button id="btnOtra" class="secondary">Realizar otra conversión</button>
+
+    <div id="resultado">
+      <span class="valor">—</span>
+      <span class="formula">Ingrese un valor y presione “Convertir”</span>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let menu = [];
+
+    // Carga el menú desde la API (etapa 3 del algoritmo)
+    async function cargarMenu() {
+      const res = await fetch('/api/magnitudes');
+      const data = await res.json();
+      menu = data.magnitudes;
+      $('magnitud').innerHTML = menu
+        .map((m) => `<option value="${m.id}">${m.nombre}</option>`)
+        .join('');
+      llenarUnidades();
+    }
+
+    function magnitudActual() {
+      return menu.find((m) => m.id === $('magnitud').value);
+    }
+
+    function llenarUnidades() {
+      const m = magnitudActual();
+      const opciones = m.unidades
+        .map((u) => `<option value="${u.id}">${u.simbolo} — ${u.nombre}</option>`)
+        .join('');
+      $('origen').innerHTML = opciones;
+      $('destino').innerHTML = opciones;
+      // Valor por defecto cómodo: la primera unidad → la segunda
+      if (m.unidades.length > 1) $('destino').selectedIndex = 1;
+    }
+
+    function mostrarError(msg) {
+      const box = $('#resultado');
+      box.classList.add('error');
+      box.innerHTML = `<span class="valor">⚠ ${msg}</span>`;
+    }
+
+    async function convertir() {
+      const box = $('#resultado');
+      box.classList.remove('error');
+      try {
+        const res = await fetch('/api/convert', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            magnitud: $('magnitud').value,
+            valor: $('valor').value,
+            origen: $('origen').value,
+            destino: $('destino').value
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) return mostrarError(data.error.message);
+        box.innerHTML = `
+          <span class="valor">${data.texto}</span>
+          <span class="formula">${data.magnitud.nombre} · ${data.formula}</span>`;
+      } catch {
+        mostrarError('No se pudo contactar al servidor.');
+      }
+    }
+
+    // Etapa 6: repetir sin reiniciar la herramienta
+    $('btnOtra').addEventListener('click', () => {
+      $('valor').value = '';
+      $('#resultado').classList.remove('error');
+      $('#resultado').innerHTML =
+        '<span class="valor">—</span><span class="formula">Nuevo valor listo para convertir</span>';
+      $('valor').focus();
+    });
+
+    $('btnConvertir').addEventListener('click', convertir);
+    $('valor').addEventListener('keydown', (e) => { if (e.key === 'Enter') convertir(); });
+    $('magnitud').addEventListener('change', llenarUnidades);
+
+    cargarMenu();
+  </script>
+</body>
+</html>
